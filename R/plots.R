@@ -157,3 +157,29 @@ plot_neighbours <- function(nn) {
       rank = function(r) ifelse(r == "0", "test digit", paste("neighbour", r)), query = function(q) rep("", length(q)))) +
     ggplot2::coord_equal() + theme_digits()
 }
+
+# LeJEPA against the standard way, by label budget: the same CNN trained on
+# the labels only, LeJEPA fine-tuned on them (each the mean of 3 seeds, with
+# their range), and the frozen-encoder read-outs (LeJEPA, raw pixels).
+plot_standard_way <- function(classifiers, probes) {
+  x_of <- function(n) ifelse(is.finite(n), n, 6000)
+  runs <- aggregate(accuracy ~ method + labels_per_digit, classifiers,
+                    function(a) c(mean = mean(a), lo = min(a), hi = max(a)))
+  runs <- data.frame(method = runs$method, labels = x_of(runs$labels_per_digit), runs$accuracy)
+  ro <- probes[probes$features %in% c("lejepa", "pixels"), ]
+  ro <- data.frame(method = paste0("readout_", ro$features), labels = x_of(ro$labels_per_digit),
+                   mean = ro$linear, lo = ro$linear, hi = ro$linear)
+  d <- rbind(runs, ro)
+  cols <- c(supervised = "#d99a1e", finetune = "#9b7be0", readout_lejepa = "#2bb673", readout_pixels = "#3a8fd1")
+  labs <- c(supervised = "standard: same CNN, trained on the labels only", finetune = "LeJEPA, fine-tuned on the labels",
+            readout_lejepa = "LeJEPA, frozen + linear read-out", readout_pixels = "raw pixels + linear read-out")
+  ggplot2::ggplot(d, ggplot2::aes(labels, mean, colour = method, fill = method)) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+    ggplot2::geom_line(linewidth = 1) + ggplot2::geom_point() +
+    ggplot2::scale_x_log10(breaks = c(10, 100, 1000, 6000), labels = c("10", "100", "1,000", "all")) +
+    ggplot2::scale_y_continuous(labels = function(v) paste0(round(100 * v), "%")) +
+    ggplot2::scale_colour_manual(values = cols, labels = labs) + ggplot2::scale_fill_manual(values = cols, labels = labs) +
+    ggplot2::labs(x = "labelled training images per digit", y = "test accuracy", colour = NULL, fill = NULL) +
+    ggplot2::guides(colour = ggplot2::guide_legend(ncol = 2)) +
+    ggplot2::theme_minimal() + ggplot2::theme(legend.position = "bottom")
+}

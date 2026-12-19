@@ -19,7 +19,10 @@ The model is **LeJEPA** (Balestriero & LeCun, 2025,
 
 The same model is trained twice, with and without SIGReg. Both frozen
 encoders, a random encoder and the raw pixels then get the same linear and
-k-NN probes, with 10, 100, 1,000 or all labels per digit.
+k-NN probes, with 10, 100, 1,000 or all labels per digit. Then the model is
+put to use (per-image predictions, confidence, speed), and compared with the
+standard way: the same CNN trained on the labels alone, and LeJEPA
+fine-tuned, each with 3 seeds.
 
 ## The pipeline
 
@@ -28,7 +31,10 @@ data:        mnist_files → mnist → digits_plot, views → views_plot → rep
 training:    mnist → model_lejepa, model_no_sigreg → history → training_plot → report_training
 evaluation:  models → features_* → probe_* → probe_results → label_plot
              features_* → spectrum (collapse), pca, neighbours → report_evaluation
-video:       history, probe_results, spectrum → results/results.json
+in practice: features_* → prediction_* → predictions; model_lejepa → inference
+             mnist, model_lejepa → classifier_* (24: 2 starts × 4 budgets × 3 seeds) → classifier_results
+             → standard_plot → report_practice
+video:       history, probe_results, spectrum, predictions, inference, classifier_results → results/results.json
 ```
 
 | folder | what |
@@ -36,7 +42,8 @@ video:       history, probe_results, spectrum → results/results.json
 | `_targets.R` | the pipeline |
 | `R/data.R` | MNIST from the IDX files (checksums checked), pixel and encoder features |
 | `R/jepa.R` | views and masks, the CNN encoder, SIGReg, `train_lejepa()` |
-| `R/probe.R` | linear probe, k-NN, label budgets |
+| `R/probe.R` | linear probe, k-NN, label budgets, per-image predictions, inference cost |
+| `R/supervised.R` | the standard way: the CNN trained end-to-end on the labels (from scratch or from LeJEPA) |
 | `R/plots.R` | figures (and the collapse spectrum) |
 | `R/export.R` | `results/results.json`, every number the video shows |
 | `reports/` | one Quarto report per stage, rendered by the pipeline |
@@ -73,7 +80,8 @@ last decimals.
 ## Results
 
 `reports/` has the human-friendly version: run the pipeline and open
-`reports/1-data.html`, `2-training.html` and `3-evaluation.html`.
+`reports/1-data.html`, `2-training.html`, `3-evaluation.html` and
+`4-in-practice.html`.
 
 One seeded run, 30 epochs per model on an RTX 3070 Laptop GPU (about 33
 minutes each). Every number is in `results/results.json`.
@@ -94,3 +102,29 @@ by labelled training images per digit:
   LeJEPA 25.7).
 - **Nearest neighbours.** A 10-nearest-neighbour vote on LeJEPA's features
   gets 82.7% with 10 labels per digit, and 98.0% with all of them.
+
+### In practice, and against the standard way
+
+With the read-out fit on 10 labels per digit, out of the 10,000 test images
+LeJEPA's frozen encoder gets 954 wrong and the raw pixels 2,895. LeJEPA is
+right where the pixels are wrong on 2,241 images, and the reverse on 300. Its
+confidence is informative: 97.6% on average when right, 78.7% when wrong
+(pixels: 91.3% even when wrong). Keeping only its 70% most confident
+predictions leaves 70 mistakes in 7,000 (pixels: 1,272). The frozen encoder
+embeds the 10,000 test images in under a second on the GPU.
+
+The standard way, for comparison: the same CNN trained end-to-end on the
+labelled images (±2 pixel shifts, AdamW, one-cycle, 1,500 steps, not tuned).
+Mistakes out of 10,000, mean of 3 seeds for the trained networks:
+
+| labels per digit | 10 | 100 | 1,000 | all |
+|---|---:|---:|---:|---:|
+| LeJEPA frozen + logistic regression | **954** | 353 | 188 | 113 |
+| LeJEPA frozen + 10-NN | 1,733 | 621 | 304 | 198 |
+| LeJEPA fine-tuned | 1,066 | **208** | 117 | 97 |
+| same CNN, labels only | 1,633 | 214 | **82** | **51** |
+
+Pretraining without labels pays when labels are scarce. By 100 per digit the
+standard CNN has caught up, and with 1,000 or more it is best: on MNIST,
+enough labels teach a small CNN everything it needs.
+

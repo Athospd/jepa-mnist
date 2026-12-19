@@ -62,3 +62,52 @@ evaluate_features <- function(features, mnist, budgets = c(10, 100, 1000, Inf), 
     )
   }))
 }
+
+# Per-image outputs of the linear read-out at one label budget: the same fit as
+# linear_probe() (same subset, seed and settings), but keeping, for every test
+# image, the predicted digit and the 10 probabilities. This is what using the
+# model looks like: image -> features -> 10 scores -> softmax -> digit.
+# (A copy of linear_probe's fit rather than a refactor, so the published
+# probe targets keep their exact code and results.)
+probe_predictions <- function(features, mnist, n = 10, name = "", epochs = 200, lr = 0.05, wd = 1e-4, seed = 1) {
+  i <- label_subset(mnist$train_y, n)
+  torch::torch_manual_seed(seed)
+  f <- standardise(features$train[i, ], features$test)
+  xt <- as_float(f$train)
+  yt <- torch::torch_tensor(as.integer(mnist$train_y[i]) + 1L, dtype = torch::torch_long(), device = torch_device())
+  fit <- torch::nn_linear(ncol(f$train), 10)$to(device = torch_device())
+  opt <- torch::optim_adam(fit$parameters, lr = lr, weight_decay = wd)
+  for (e in seq_len(epochs)) {
+    loss <- torch::nnf_cross_entropy(fit(xt), yt)
+    opt$zero_grad(); loss$backward(); opt$step()
+  }
+  p <- torch::with_no_grad(torch::as_array(torch::nnf_softmax(fit(as_float(f$test)), dim = 2)$cpu()))
+  colnames(p) <- paste0("p", 0:9)
+  data.frame(features = name, labels_per_digit = n, id = seq_len(nrow(p)), truth = mnist$test_y,
+             pred = max.col(p, ties.method = "first") - 1L, confidence = apply(p, 1, max), p)
+}
+
+# What has to be kept to use the model, and how long using it takes on this
+# machine: embed and classify the 10,000 test images with the frozen encoder,
+# on the GPU (if there is one) and on the CPU. Times are measurements, so they
+# vary a little between machines and runs.
+inference_cost <- function(model, mnist, reps = 3) {
+  enc <- load_encoder(model$weights, model$config)
+  n_encoder <- sum(vapply(enc$parameters, function(p) p$numel(), numeric(1)))
+  time_on <- function(device) {
+    e <- load_encoder(model$weights, model$config)$to(device = device)
+    x <- torch::torch_tensor(mnist$test_x, dtype = torch::torch_float())
+    run <- function() torch::with_no_grad({
+      for (b in split(seq_len(dim(x)[1]), ceiling(seq_len(dim(x)[1]) / 2000))) e(x[b, , ]$to(device = device))$cpu()
+    })
+    run()   # warm-up: the first call loads kernels
+    min(vapply(seq_len(reps), function(r) system.time(run())[["elapsed"]], numeric(1)))
+  }
+  data.frame(
+    encoder_parameters = n_encoder,
+    readout_parameters = model$config$dim * 10 + 10,
+    test_images = dim(mnist$test_x)[1],
+    seconds_gpu = if (torch::cuda_is_available()) time_on(torch::torch_device("cuda")) else NA_real_,
+    seconds_cpu = time_on(torch::torch_device("cpu"))
+  )
+}

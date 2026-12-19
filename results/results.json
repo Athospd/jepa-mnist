@@ -861,6 +861,381 @@
     "no_sigreg": 0.994137,
     "random": 0.88198
   },
+  "in_practice": {
+    "labels_per_digit": 10,
+    "test_images": 10000,
+    "keep_share": 0.7,
+    "truth": {
+      "0": 980,
+      "1": 1135,
+      "2": 1032,
+      "3": 1010,
+      "4": 982,
+      "5": 892,
+      "6": 958,
+      "7": 1028,
+      "8": 974,
+      "9": 1009
+    },
+    "sets": {
+      "lejepa": {
+        "errors": 954,
+        "accuracy_by_digit": {
+          "0": 0.942857,
+          "1": 0.956828,
+          "2": 0.937984,
+          "3": 0.925743,
+          "4": 0.87169,
+          "5": 0.926009,
+          "6": 0.89666,
+          "7": 0.844358,
+          "8": 0.86037,
+          "9": 0.878097
+        },
+        "confidence_right": 0.975611,
+        "confidence_wrong": 0.787044,
+        "confidence_mean": 0.957622,
+        "kept_errors": 70,
+        "kept": 7000,
+        "predicted": {
+          "0": 980,
+          "1": 1132,
+          "2": 1076,
+          "3": 1111,
+          "4": 966,
+          "5": 919,
+          "6": 907,
+          "7": 958,
+          "8": 915,
+          "9": 1036
+        }
+      },
+      "no_sigreg": {
+        "errors": 8057,
+        "accuracy_by_digit": {
+          "0": 0.20102,
+          "1": 0.502203,
+          "2": 0.186047,
+          "3": 0.067327,
+          "4": 0.286151,
+          "5": 0.003363,
+          "6": 0.026096,
+          "7": 0.268482,
+          "8": 0.324435,
+          "9": 0.014866
+        },
+        "confidence_right": 0.293757,
+        "confidence_wrong": 0.245201,
+        "confidence_mean": 0.254635,
+        "kept_errors": 5457,
+        "kept": 7000,
+        "predicted": {
+          "0": 492,
+          "1": 2754,
+          "2": 824,
+          "3": 262,
+          "4": 1482,
+          "5": 119,
+          "6": 43,
+          "7": 1713,
+          "8": 2029,
+          "9": 282
+        }
+      },
+      "pixels": {
+        "errors": 2895,
+        "accuracy_by_digit": {
+          "0": 0.872449,
+          "1": 0.884581,
+          "2": 0.696705,
+          "3": 0.564356,
+          "4": 0.580448,
+          "5": 0.544843,
+          "6": 0.787056,
+          "7": 0.864786,
+          "8": 0.672485,
+          "9": 0.597621
+        },
+        "confidence_right": 0.978439,
+        "confidence_wrong": 0.913293,
+        "confidence_mean": 0.959579,
+        "kept_errors": 1272,
+        "kept": 7000,
+        "predicted": {
+          "0": 1048,
+          "1": 1200,
+          "2": 977,
+          "3": 814,
+          "4": 822,
+          "5": 746,
+          "6": 897,
+          "7": 1420,
+          "8": 1131,
+          "9": 945
+        }
+      },
+      "random": {
+        "errors": 3832,
+        "accuracy_by_digit": {
+          "0": 0.660204,
+          "1": 0.961233,
+          "2": 0.573643,
+          "3": 0.377228,
+          "4": 0.488798,
+          "5": 0.48991,
+          "6": 0.753653,
+          "7": 0.59144,
+          "8": 0.696099,
+          "9": 0.527255
+        },
+        "confidence_right": 0.907069,
+        "confidence_wrong": 0.770644,
+        "confidence_mean": 0.854791,
+        "kept_errors": 1969,
+        "kept": 7000,
+        "predicted": {
+          "0": 870,
+          "1": 1348,
+          "2": 1126,
+          "3": 802,
+          "4": 856,
+          "5": 776,
+          "6": 1217,
+          "7": 864,
+          "8": 1039,
+          "9": 1102
+        }
+      }
+    },
+    "lejepa_only_right": 2241,
+    "pixels_only_right": 300,
+    "both_wrong": 654
+  },
+  "inference": {
+    "encoder_parameters": 139488,
+    "readout_parameters": 1290,
+    "test_images": 10000,
+    "seconds_gpu": 0.91,
+    "seconds_cpu": 3
+  },
+  "classifiers": [
+    {
+      "method": "supervised",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 1,
+      "accuracy": 0.8169,
+      "seconds": 74.359631,
+      "_row": "classifier_scratch_10_1"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 1,
+      "accuracy": 0.8992,
+      "seconds": 76.721536,
+      "_row": "classifier_lejepa_10_1"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 1,
+      "accuracy": 0.9786,
+      "seconds": 75.744713,
+      "_row": "classifier_scratch_100_1"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 1,
+      "accuracy": 0.9801,
+      "seconds": 78.804594,
+      "_row": "classifier_lejepa_100_1"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 1,
+      "accuracy": 0.9925,
+      "seconds": 119.299711,
+      "_row": "classifier_scratch_1000_1"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 1,
+      "accuracy": 0.9883,
+      "seconds": 77.459144,
+      "_row": "classifier_lejepa_1000_1"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 1,
+      "accuracy": 0.9953,
+      "seconds": 77.907284,
+      "_row": "classifier_scratch_Inf_1"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 1,
+      "accuracy": 0.99,
+      "seconds": 78.23884,
+      "_row": "classifier_lejepa_Inf_1"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 2,
+      "accuracy": 0.8446,
+      "seconds": 74.860872,
+      "_row": "classifier_scratch_10_2"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 2,
+      "accuracy": 0.8846,
+      "seconds": 75.571965,
+      "_row": "classifier_lejepa_10_2"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 2,
+      "accuracy": 0.9779,
+      "seconds": 80.164486,
+      "_row": "classifier_scratch_100_2"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 2,
+      "accuracy": 0.9784,
+      "seconds": 78.017742,
+      "_row": "classifier_lejepa_100_2"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 2,
+      "accuracy": 0.9919,
+      "seconds": 78.522899,
+      "_row": "classifier_scratch_1000_2"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 2,
+      "accuracy": 0.9888,
+      "seconds": 82.546534,
+      "_row": "classifier_lejepa_1000_2"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 2,
+      "accuracy": 0.9952,
+      "seconds": 78.233133,
+      "_row": "classifier_scratch_Inf_2"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 2,
+      "accuracy": 0.9901,
+      "seconds": 78.879484,
+      "_row": "classifier_lejepa_Inf_2"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 3,
+      "accuracy": 0.8485,
+      "seconds": 75.83785,
+      "_row": "classifier_scratch_10_3"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 10,
+      "n_labels": 100,
+      "seed": 3,
+      "accuracy": 0.8963,
+      "seconds": 75.892913,
+      "_row": "classifier_lejepa_10_3"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 3,
+      "accuracy": 0.9793,
+      "seconds": 76.203744,
+      "_row": "classifier_scratch_100_3"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 100,
+      "n_labels": 1000,
+      "seed": 3,
+      "accuracy": 0.9792,
+      "seconds": 81.157881,
+      "_row": "classifier_lejepa_100_3"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 3,
+      "accuracy": 0.9909,
+      "seconds": 77.757425,
+      "_row": "classifier_scratch_1000_3"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": 1000,
+      "n_labels": 10000,
+      "seed": 3,
+      "accuracy": 0.9878,
+      "seconds": 78.380046,
+      "_row": "classifier_lejepa_1000_3"
+    },
+    {
+      "method": "supervised",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 3,
+      "accuracy": 0.9942,
+      "seconds": 77.182891,
+      "_row": "classifier_scratch_Inf_3"
+    },
+    {
+      "method": "finetune",
+      "labels_per_digit": -1,
+      "n_labels": 60000,
+      "seed": 3,
+      "accuracy": 0.9909,
+      "seconds": 79.488858,
+      "_row": "classifier_lejepa_Inf_3"
+    }
+  ],
   "software": {
     "R": "R version 4.5.3 (2026-03-11 ucrt)",
     "torch": "0.17.0",
