@@ -73,7 +73,10 @@ sigreg <- function(z, slices = 256, knots = 17) {
 # the prediction loss; lambda = 0 is a JEPA with nothing against collapse.
 # Returns the encoder's weights as plain R arrays (readable without torch
 # objects in the store) and the history per epoch: the losses, and the
-# spread (mean per-dimension std of the embeddings, 0 when collapsed).
+# health of the embeddings the loss sees (the projector's output), on 1,000
+# training images: their spread (mean per-dimension std, 0 when every image
+# gets the same embedding) and effective rank (how many directions they use);
+# and the spread of the encoder's output, the features evaluated later.
 train_lejepa <- function(x, lambda = 0.05, epochs = 10, batch = 256, lr = 2e-3, dim = 128,
                          locals = 4, seed = 1, threads = 8, log = TRUE) {
   set.seed(seed)
@@ -89,8 +92,8 @@ train_lejepa <- function(x, lambda = 0.05, epochs = 10, batch = 256, lr = 2e-3, 
   steps <- epochs * ceiling(n / batch)
   sched <- torch::lr_one_cycle(opt, max_lr = lr, total_steps = steps)
   probe <- torch::torch_tensor(x[1:min(n, 1000), , , drop = FALSE], dtype = torch::torch_float(), device = device)
-  hist <- data.frame(epoch = integer(), loss = numeric(), predict = numeric(),
-                     sigreg = numeric(), spread = numeric(), seconds = numeric())
+  hist <- data.frame(epoch = integer(), loss = numeric(), predict = numeric(), sigreg = numeric(),
+                     spread = numeric(), rank = numeric(), spread_encoder = numeric(), seconds = numeric())
   for (ep in seq_len(epochs)) {
     t0 <- Sys.time()
     enc$train(); proj$train()
@@ -111,14 +114,27 @@ train_lejepa <- function(x, lambda = 0.05, epochs = 10, batch = 256, lr = 2e-3, 
       opt$zero_grad(); loss$backward(); opt$step(); sched$step()
       acc <- acc + c(loss$item(), pred_loss$item(), sig_loss$item()); nb <- nb + 1
     }
-    enc$eval()
-    spread <- torch::with_no_grad(enc(probe)$std(dim = 1)$mean()$item())
-    hist[ep, ] <- c(list(ep), as.list(acc / nb), list(spread, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
-    if (log) message(sprintf("lambda %.2f epoch %d  loss %.4f  predict %.4f  sigreg %.3f  spread %.3f  %.0fs",
-                             lambda, ep, hist$loss[ep], hist$predict[ep], hist$sigreg[ep], spread, hist$seconds[ep]))
+    enc$eval(); proj$eval()
+    health <- torch::with_no_grad({
+      h <- enc(probe)
+      z <- proj(h)
+      c(z$std(dim = 1)$mean()$item(), effective_rank(z), h$std(dim = 1)$mean()$item())
+    })
+    hist[ep, ] <- c(list(ep), as.list(acc / nb), as.list(health), list(as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+    if (log) message(sprintf("lambda %.2f epoch %d  loss %.4f  predict %.4f  sigreg %.3f  spread %.4f  rank %.1f  %.0fs",
+                             lambda, ep, hist$loss[ep], hist$predict[ep], hist$sigreg[ep], health[1], health[2], hist$seconds[ep]))
   }
   list(weights = lapply(enc$state_dict(), function(w) torch::as_array(w$cpu())),
        config = list(dim = dim), history = hist, device = device$type)
+}
+
+# exp(entropy) of the variance shares of the centred rows of `z`: about 1
+# when everything lies on a line, k when spread evenly over k directions.
+effective_rank <- function(z) {
+  s <- torch::linalg_svdvals(z - z$mean(dim = 1, keepdim = TRUE))^2
+  p <- s / (s$sum() + 1e-12)
+  p <- p[p > 0]
+  exp(-(p * p$log())$sum())$item()
 }
 
 # Rebuild an encoder from stored weights (weights = NULL: a random one).

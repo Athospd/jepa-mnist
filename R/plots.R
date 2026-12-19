@@ -63,11 +63,12 @@ plot_training <- function(history) {
   long <- rbind(
     data.frame(history[c("variant", "epoch")], what = "prediction loss (views -> centre)", value = history$predict),
     data.frame(history[c("variant", "epoch")], what = "SIGReg (distance from a Gaussian)", value = history$sigreg),
-    data.frame(history[c("variant", "epoch")], what = "spread (mean std of embeddings)", value = history$spread)
+    data.frame(history[c("variant", "epoch")], what = "spread of the embeddings", value = history$spread)
   )
+  long$what <- factor(long$what, unique(long$what))
   ggplot2::ggplot(long, ggplot2::aes(epoch, value, colour = variant)) +
     ggplot2::geom_line(linewidth = 1) +
-    ggplot2::facet_wrap(~ what, scales = "free_y") +
+    ggplot2::facet_wrap(~ what, scales = "free_y", nrow = 1) +
     ggplot2::scale_colour_manual(values = SET_COLOURS, labels = SET_LABELS) +
     ggplot2::scale_y_log10() +
     ggplot2::labs(x = "epoch", y = NULL, colour = NULL) +
@@ -153,6 +154,6 @@ plot_neighbours <- function(nn) {
     ggplot2::geom_raster() +
     ggplot2::scale_fill_gradient(low = "white", high = "black") +
     ggplot2::facet_grid(query ~ rank, labeller = ggplot2::labeller(
-      rank = function(r) ifelse(r == "0", "test digit", paste("neighbour", r)), query = function(q) "")) +
+      rank = function(r) ifelse(r == "0", "test digit", paste("neighbour", r)), query = function(q) rep("", length(q)))) +
     ggplot2::coord_equal() + theme_digits()
 }

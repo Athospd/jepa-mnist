@@ -1,7 +1,8 @@
-# One-off setup: a project library (renv) with torch's CUDA 12.8 build.
-# Without a GPU, skip this: install.packages("torch"); torch::install_torch()
+# One-off setup: the project library (renv), with torch's CUDA 12.8 build.
+#   Rscript setup_gpu.R
+# Without an NVIDIA GPU: renv::restore(exclude = "torch"); install.packages("torch")
 # and the pipeline runs on the CPU (slower).
-if (!file.exists("renv.lock")) renv::init(bare = TRUE, restart = FALSE)
+renv::restore(exclude = "torch", prompt = FALSE)   # every other package, at the locked versions
 options(timeout = 3600)
 install.packages("torch", repos = c(torch = "https://torch-cdn.mlverse.org/packages/cu128/0.17.0/",
                                     CRAN = "https://cloud.r-project.org"))
