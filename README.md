@@ -6,8 +6,9 @@ trains a **JEPA** (joint-embedding predictive architecture) on MNIST with
 analysis behind a video on the channel.
 
 **Browse the pipeline:** [athospd.github.io/jepa-mnist](https://athospd.github.io/jepa-mnist/) is a
-[targetsboard](https://athospd.github.io/targetsboard/) snapshot of this run: the graph, and every
-target's value (plots, tables cut to their first 1,000 rows, the reports). It runs in the browser, no R needed.
+[targetsboard](https://athospd.github.io/targetsboard/) snapshot of this run: the graph, every
+target's value (plots, tables cut to their first 1,000 rows, the reports), and the code of every
+function and global the targets use. It runs in the browser, no R needed.
 
 The model is **LeJEPA** (Balestriero & LeCun, 2025,
 [arXiv:2511.08544](https://arxiv.org/abs/2511.08544)) with a small CNN:
