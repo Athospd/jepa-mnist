@@ -86,7 +86,7 @@ by labelled training images per digit:
 | LeJEPA (λ = 0.05)        | 90.5% | 96.5% | 98.1% | 98.9% |
 | JEPA without SIGReg (λ = 0) | 19.4% | 27.0% | 26.0% | 26.5% |
 | same CNN, untrained      | 61.7% | 81.9% | 88.5% | 88.9% |
-| raw pixels               | 71.1% | 85.3% | 89.7% | 92.6% |
+| raw pixels               | 71.0% | 85.3% | 89.7% | 92.6% |
 
 - **Collapse without SIGReg.** Its prediction loss falls to about 4e-8, yet the
   spread of its embeddings ends at 0.0002 (LeJEPA: 0.99), and one direction
