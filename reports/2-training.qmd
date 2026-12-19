@@ -1,0 +1,62 @@
+---
+title: "2. Training: two JEPAs, one with SIGReg"
+format:
+  html:
+    embed-resources: true
+    theme: darkly
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+library(targets)
+store <- here::here("_targets")
+history <- tar_read(history, store = store)
+last <- history[history$epoch == max(history$epoch), ]
+```
+
+## Two models, one difference
+
+Both models are the same small CNN encoder (28 × 28 → 128 numbers), trained on
+all 60,000 training images **without their labels**, for
+`r max(history$epoch)` epochs, on the `r unique(history$device)`:
+
+- **LeJEPA**: the JEPA prediction loss plus **SIGReg** (λ = 0.05).
+- **JEPA without SIGReg**: the prediction loss alone (λ = 0).
+
+The prediction loss asks each view's embedding to land on the centre of the
+global views' embeddings. That has a cheap way out: give every image the same
+embedding, and the loss is zero. That is **collapse**. SIGReg closes the
+door. It projects the batch of embeddings onto random directions and
+measures how far each projection is from a standard Gaussian (the
+Epps–Pulley test, on characteristic functions). Embeddings that sit on one
+point, or on a line, are far from that.
+
+```{r}
+#| fig-height: 3.6
+#| fig-width: 10
+tar_read(training_plot, store = store)
+```
+
+## Where they ended
+
+```{r}
+knitr::kable(
+  data.frame(
+    model = c(lejepa = "LeJEPA (with SIGReg)", no_sigreg = "JEPA without SIGReg")[last$variant],
+    `prediction loss` = signif(last$predict, 3),
+    SIGReg = signif(last$sigreg, 3),
+    spread = signif(last$spread, 3),
+    `seconds per epoch` = round(tapply(history$seconds, history$variant, mean)[last$variant]),
+    check.names = FALSE
+  ),
+  row.names = FALSE
+)
+```
+
+*Spread* is the mean standard deviation of the 128 embedding numbers over
+1,000 training images. It is near 0 when every image gets the same
+embedding.
+
+Next: [what the embeddings know](3-evaluation.html).

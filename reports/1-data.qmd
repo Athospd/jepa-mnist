@@ -1,0 +1,53 @@
+---
+title: "1. The data: MNIST, and the views a JEPA learns from"
+format:
+  html:
+    embed-resources: true
+    theme: darkly
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+library(targets)
+store <- here::here("_targets")
+mnist <- tar_read(mnist, store = store)
+```
+
+## What we have
+
+MNIST: `r format(length(mnist$train_y), big.mark = ",")` training images and
+`r format(length(mnist$test_y), big.mark = ",")` test images of handwritten
+digits, 28 × 28 pixels, grey levels scaled to 0–1. The four files come from
+the mirror torchvision uses, and the pipeline stops if a checksum changes.
+
+```{r}
+#| fig-height: 4
+tar_read(digits_plot, store = store)
+```
+
+Digits per class in the training set:
+
+```{r}
+knitr::kable(t(table(digit = mnist$train_y)))
+```
+
+## The labels are put away
+
+A JEPA (*joint-embedding predictive architecture*) learns without labels. It
+never reconstructs pixels either. It gets **views** of the same image and
+learns to **predict the embedding of one view from another**.
+
+Here, each image gives 2 **global views** (the whole digit, shifted by up to
+2 pixels) and 4 **local views**, where blocks of 4 × 4-pixel patches are
+hidden. Every view's embedding must land near the centre of the global
+views' embeddings. So the encoder must keep what survives the hiding: the
+digit, not where the ink happens to be.
+
+```{r}
+#| fig-height: 3.6
+tar_read(views_plot, store = store)
+```
+
+Next: [the training](2-training.html).

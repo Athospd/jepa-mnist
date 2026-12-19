@@ -1,0 +1,11 @@
+_targets/objects/
+_targets/scratch/
+_targets/workspaces/
+_targets/user/
+data/
+*_files/
+.Rhistory
+.RData
+.Rproj.user/
+reports/*.html
+*.log

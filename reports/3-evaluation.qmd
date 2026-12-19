@@ -1,0 +1,89 @@
+---
+title: "3. Evaluation: what did the embeddings learn?"
+format:
+  html:
+    embed-resources: true
+    theme: darkly
+execute:
+  echo: false
+  warning: false
+---
+
+```{r}
+library(targets)
+store <- here::here("_targets")
+probes <- tar_read(probe_results, store = store)
+spectrum <- tar_read(spectrum, store = store)
+pct <- function(x) paste0(format(round(100 * x, 1), nsmall = 1), "%")
+get <- function(set, n, probe = "linear") probes[probes$features == set & probes$labels_per_digit == n, probe]
+```
+
+The encoders never saw a label. Now we freeze them, and ask how much of
+"which digit is this" can be read off their embeddings with a **linear
+probe** (one logistic regression, 128 inputs → 10 digits) or with **k-nearest
+neighbours** (the 10 closest training images vote). Four feature sets get the
+same tests:
+
+- **LeJEPA**, and the **JEPA without SIGReg**, from [the training](2-training.html);
+- a **random encoder**: the same CNN, untrained. It tells how much comes from
+  the architecture alone;
+- the **raw pixels**: 784 numbers per image, the baseline to beat.
+
+## With every label
+
+```{r}
+all <- probes[!is.finite(probes$labels_per_digit), ]
+knitr::kable(data.frame(features = all$features, `linear probe` = pct(all$linear),
+                        `k-NN` = pct(all$knn), check.names = FALSE), row.names = FALSE)
+```
+
+## With few labels
+
+Self-supervised learning pays off when labels are scarce. Each probe is
+trained on 10, 100, 1,000 or all labelled images per digit; the test set is
+always the full 10,000.
+
+```{r}
+#| fig-height: 4
+#| fig-width: 10
+tar_read(label_plot, store = store)
+```
+
+With **10 labelled images per digit** (100 in all), the linear probe on
+LeJEPA's embeddings reaches `r pct(get("lejepa", 10))`, against
+`r pct(get("pixels", 10))` on raw pixels and `r pct(get("random", 10))` with
+the random encoder.
+
+## Collapse, measured
+
+The share of the variance on each direction of the test embeddings. A
+collapsed representation puts almost all of it on a few directions.
+
+```{r}
+#| fig-height: 4
+tar_read(spectrum_plot, store = store)
+ranks <- unique(spectrum[c("features", "effective_rank")])
+knitr::kable(data.frame(features = ranks$features, `effective rank (of 128)` = round(ranks$effective_rank, 1),
+                        check.names = FALSE), row.names = FALSE)
+```
+
+## A picture of the embeddings
+
+The test images on the first two principal components of each feature set,
+coloured by their (hidden) label.
+
+```{r}
+#| fig-height: 7
+#| fig-width: 10
+tar_read(pca_plot, store = store)
+```
+
+## Nearest neighbours
+
+For a few test digits, the six closest training images in LeJEPA's embedding
+space. No label was used to find them.
+
+```{r}
+#| fig-height: 6
+tar_read(neighbours_plot, store = store)
+```
